@@ -1,5 +1,6 @@
 // SDS-R1 · "Robô travado vs IA" · voz Will (67,1 s) · sem marca, sem música (o usuário coloca a trilha)
 // @nobed
+// @fps 60
 // Linguagem: foto real CC0 com Ken Burns + tipografia cinética + celular (nexo5). Números só na voz.
 // Prompt Motion: PM-005 (texto sobe da linha de máscara, ícones em mola), PM-028 (tipografia-pôster), PM-058 (foto real + UI de conversa).
 const tl = gsap.timeline({ paused: true });

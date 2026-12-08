@@ -1,5 +1,6 @@
 // SDS-R2 · "Vazamento no atendimento" · voz Will (82,6 s) · sem marca, sem música (o usuário coloca a trilha)
 // @nobed
+// @fps 60
 // Linguagem: foto real CC0 + tipografia cinética + tubo "vazando" + celular (nexo5). Estatísticas só na voz.
 // Plataformas de anúncio citadas só na voz (sem logos). Prompt Motion: PM-005, PM-028, PM-058.
 const tl = gsap.timeline({ paused: true });

@@ -106,3 +106,12 @@
 .parrow { position: absolute; left: 50%; width: 120px; height: 120px; margin-left: -60px; }
 .ptap { position: absolute; width: 130px; height: 130px; border-radius: 50%; border: 6px solid #fff; opacity: 0; }
 .kcap, .pchip, .pnotif, .pstamp { z-index: 6; }
+
+/* fluidez v2: balões em grade que crescem (0fr → 1fr) e empurram os anteriores sem salto */
+.pphone .body { gap: 0; }
+.pphone .bw { display: grid; grid-template-rows: 0fr; }
+.pphone .bwi { min-height: 0; display: flex; flex-direction: column; padding-top: 16px; }
+.pphone .bw.out .bwi { align-items: flex-end; }
+.pphone .bw.in .bwi { align-items: flex-start; }
+.pphone .bwi > .bb, .pphone .bwi > .typing { align-self: auto; }
+.pnotif, .pglass, .pphone, .pcta, .pstamp, .pseat, .pchip { will-change: transform, opacity, filter; }

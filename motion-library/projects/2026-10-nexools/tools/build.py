@@ -101,7 +101,9 @@ def main():
         ck = subprocess.run([HF, "check"], cwd=B, capture_output=True, text=True)
         print("CHECK:", "passou" if ck.returncode == 0 else "FALHOU"); print(ck.stdout[-2500:])
         if ck.returncode and "--force" not in sys.argv: raise SystemExit("check falhou")
-        o = run([HF, "render", "-o", os.path.join(P, "renders", f"NEXOOLS_{vid}.mp4"), "--quality", "high"], cwd=B)
+        src = open(os.path.join(P, "videos", f"{vid}.js")).read()
+        fps = re.search(r"//\s*@fps\s+(\d+)", src)  # ex.: // @fps 60 (mais fluido em peças com UI/câmera)
+        o = run([HF, "render", "-o", os.path.join(P, "renders", f"NEXOOLS_{vid}.mp4"), "--quality", "high"] + (["--fps", fps.group(1)] if fps else []), cwd=B)
         print(o[-600:])
         # entrega limpa: sem metadados, sem assinatura de encoder/renderer (vídeo copiado sem perda)
         out = os.path.join(P, "renders", f"NEXOOLS_{vid}.mp4"); tmp = out + ".clean.mp4"

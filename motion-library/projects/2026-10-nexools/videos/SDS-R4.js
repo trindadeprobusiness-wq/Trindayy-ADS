@@ -1,5 +1,6 @@
 // SDS-R4 · "Mensagem às 23h" · voz Will (119,6 s) · sem marca, sem música (o usuário coloca a trilha)
 // @nobed
+// @fps 60
 // Linguagem: foto real CC0 + tipografia cinética + celular/notificações (nexo5). Estatísticas só na voz.
 // Prompt Motion: PM-005, PM-028, PM-058.
 const tl = gsap.timeline({ paused: true });

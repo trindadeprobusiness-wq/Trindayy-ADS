@@ -1,5 +1,6 @@
 // SDS-R3 · "Custo de funcionário" · voz Will (78,6 s) · sem marca, sem música (o usuário coloca a trilha)
 // @nobed
+// @fps 60
 // Linguagem: foto real CC0 + tipografia cinética + cartões de vidro + celular (nexo5). Números só na voz.
 // Prompt Motion: PM-005, PM-028, PM-058.
 const tl = gsap.timeline({ paused: true });
