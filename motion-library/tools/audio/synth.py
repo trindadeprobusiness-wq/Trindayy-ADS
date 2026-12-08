@@ -129,6 +129,24 @@ def chime():
     return x2
 
 
+def notif():
+    """aviso de mensagem original: dois tons curtos e suaves (não imita app nenhum)"""
+    n = int(0.42 * SR); t = np.arange(n) / SR
+    def tone(f, st, d):
+        x = np.zeros(n); i = int(st * SR); m = n - i; tt = np.arange(m) / SR
+        x[i:] = (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(2 * np.pi * 2 * f * tt)) * np.exp(-tt / d) * np.minimum(1, tt / 0.004)
+        return x
+    return tone(987.8, 0, 0.07) * 0.8 + tone(1479.98, 0.09, 0.12)
+
+
+def bass(dur=1.1):
+    """sub drop: seno grave descendo, para marcar viradas de argumento"""
+    n = int(dur * SR); t = np.arange(n) / SR
+    f = 95 * np.exp(-t * 2.2) + 38
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(ph) * np.exp(-t / 0.45) * np.minimum(1, t / 0.01)
+
+
 # ---------------- Trilha ----------------
 def bed(dur=44.0, bpm=112, root=57):
     n = int(dur * SR); t = np.arange(n) / SR
@@ -271,4 +289,6 @@ if __name__ == "__main__":
     save("sfx_riser.wav", riser(), 0.6)
     save("sfx_typing.wav", typing(), 0.45)
     save("sfx_chime.wav", chime(), 0.6)
+    save("sfx_notif.wav", notif(), 0.55)
+    save("sfx_bass.wav", bass(), 0.9)
     print("ok", sorted(os.listdir(OUT)))

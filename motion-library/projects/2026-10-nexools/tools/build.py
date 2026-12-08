@@ -13,7 +13,7 @@ if not os.path.exists(CHROME):
     _c = _g.glob(os.path.expanduser("~/.cache/**/chrome-headless-shell"), recursive=True) + _g.glob("/opt/pw-browsers/**/chrome-headless-shell", recursive=True)
     CHROME = next((x for x in _c if os.path.isfile(x)), "/usr/bin/google-chrome")
 SFX = {"whoosh": "sfx_whoosh.wav", "tick": "sfx_tick.wav", "pop": "sfx_pop.wav", "click": "sfx_click.wav", "impact": "sfx_impact.wav",
-       "strike": "sfx_strike.wav", "stamp": "sfx_stamp.wav", "riser": "sfx_riser.wav", "typing": "sfx_typing.wav", "chime": "sfx_chime.wav"}
+       "strike": "sfx_strike.wav", "stamp": "sfx_stamp.wav", "riser": "sfx_riser.wav", "typing": "sfx_typing.wav", "chime": "sfx_chime.wav", "notif": "sfx_notif.wav", "bass": "sfx_bass.wav"}
 
 def run(cmd, **k):
     r = subprocess.run(cmd, capture_output=True, text=True, **k)
@@ -29,7 +29,7 @@ def main():
     if os.path.exists(B): shutil.rmtree(B)
     os.makedirs(os.path.join(B, "audio")); os.makedirs(os.path.join(B, "assets"))
     shutil.copytree(os.path.join(ENGINE, "assets/fonts"), os.path.join(B, "fonts"))
-    for f in ["nexo.css", "nexo.js", "nexo2.js", "nexo3.js", "nexo4.js"]: shutil.copy(os.path.join(P, "shared", f), B)
+    for f in ["nexo.css", "nexo.js", "nexo2.js", "nexo3.js", "nexo4.js", "nexo5.js", "nexo5.css"]: shutil.copy(os.path.join(P, "shared", f), B)
     DEP = os.path.join(BRAND, "depoimentos")
     if os.path.isdir(DEP):
         for f in os.listdir(DEP):
@@ -42,6 +42,12 @@ def main():
     for f in ["hyperframes.json", "meta.json"]: shutil.copy(os.path.join(ENGINE, f), B)
     for f in os.listdir(BRAND):
         if f.endswith(".png"): shutil.copy(os.path.join(BRAND, f), os.path.join(B, "assets"))
+    # fotos reais (CC0/domínio público) do acervo de stock: só as citadas no roteiro
+    STOCK = os.path.join(LIB, "brands/_stock/photos")
+    src_js = open(os.path.join(P, "videos", f"{vid}.js")).read()
+    if os.path.isdir(STOCK):
+        for f in os.listdir(STOCK):
+            if f in src_js: shutil.copy(os.path.join(STOCK, f), os.path.join(B, "assets"))
     shutil.copy(os.path.join(P, "videos", f"{vid}.js"), os.path.join(B, "video.js"))
     # envelope da locução (30 fps) para visuais que reagem à voz
     import numpy as np
@@ -67,7 +73,10 @@ def main():
     import re
     m_cta = re.search(r"N\.cta\w*\(tl, \{ t0: ([0-9.]+)", open(os.path.join(P, "videos", f"{vid}.js")).read())
     bed = os.path.join(B, "audio", "bed.wav")
-    if m_cta:
+    nobed = "// @nobed" in open(os.path.join(P, "videos", f"{vid}.js")).read()
+    if nobed:
+        run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"anullsrc=r=44100:cl=stereo", "-t", str(dur), bed]); bed_db = -90
+    elif m_cta:
         run(["python3", os.path.join(LIB, "tools/audio/synth.py"), "bed", bed, str(dur), m_cta.group(1)])
         bed_db = -11
     else:
@@ -83,7 +92,7 @@ def main():
     for i, c in enumerate(fx):
         ms = max(0, int(c["t"] * 1000))
         g.append(f"[{i+2}:a]aformat=channel_layouts=stereo,adelay={ms}|{ms},volume={c['db']-3}dB[f{i}]"); labels.append(f"[f{i}]")
-    g.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest,atrim=0:{dur},loudnorm=I=-14:TP=-1:LRA=9[out]")
+    g.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest,atrim=0:{dur},loudnorm=I=-14:TP=-1.5:LRA=9[out]")
     mix = os.path.join(B, "audio/mix.wav")
     run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", ";".join(g), "-map", "[out]", "-ar", "48000", mix])
     print(f"{vid}: dur {dur}s, {len(fx)} efeitos, mix ok")
